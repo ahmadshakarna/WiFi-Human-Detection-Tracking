@@ -37,6 +37,7 @@ on:
       - 'v2/Cargo.lock'
       - 'ui/**'
       - '.github/workflows/sensing-server-docker.yml'
+      - 'docker-compose.portable.yml'
     tags: ['v*']
   workflow_dispatch: {}
 
