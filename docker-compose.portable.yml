@@ -1,0 +1,29 @@
+services:
+  sensing-server:
+    image: ghcr.io/ahmadshakarna/wifi-densepose:latest
+    pull_policy: always
+    container_name: wifi-human-detection
+    restart: unless-stopped
+    ports:
+      # Keep the dashboard/API local to this computer by default.
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3001:3001"
+      # Reserved for the ESP32 when real CSI mode is enabled.
+      - "5005:5005/udp"
+    environment:
+      RUST_LOG: info
+      CSI_SOURCE: ${CSI_SOURCE:-simulated}
+      RUVIEW_API_TOKEN: ${RUVIEW_API_TOKEN:?Set RUVIEW_API_TOKEN in .env}
+      # Leave empty for simulation. Configure a source guard before ESP32 use.
+      RUVIEW_UDP_ALLOW: ${RUVIEW_UDP_ALLOW:-}
+      RUVIEW_UDP_INSECURE_LAN: ${RUVIEW_UDP_INSECURE_LAN:-}
+      RUVIEW_BIND_ADDR: 0.0.0.0
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
