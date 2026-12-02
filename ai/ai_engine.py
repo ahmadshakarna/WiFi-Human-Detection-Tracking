@@ -16,8 +16,9 @@ def vector_from_update(msg: dict) -> np.ndarray:
 
 class AIEngine:
     def __init__(self, model_path="models/cnn_lstm.pt"):
-        self.history=[]; self.model=None
+        self.history=[]; self.model=None; self.mean=None; self.std=None
         p=Path(model_path)
+        norm=p.with_suffix(".norm.npz")
         if p.exists():
             try:
                 import torch
@@ -25,6 +26,8 @@ class AIEngine:
                 self.model=CNNLSTM(FEATURES,3)
                 self.model.load_state_dict(torch.load(p,map_location="cpu",weights_only=True))
                 self.model.eval()
+                if norm.exists():
+                    stats=np.load(norm); self.mean=stats["mean"]; self.std=stats["std"]
             except Exception as e: print("Model unavailable; forwarding RuView baseline:",e)
     def predict(self,msg):
         self.history=(self.history+[vector_from_update(msg)])[-WINDOW:]
@@ -35,8 +38,10 @@ class AIEngine:
           "ai_model":"cnn_lstm" if self.model is not None else "ruview_baseline"}
         if self.model is not None and len(self.history)==WINDOW:
             import torch
+            seq=np.stack(self.history)[None]
+            if self.mean is not None and self.std is not None: seq=(seq-self.mean)/self.std
             with torch.no_grad():
-                probs=torch.softmax(self.model(torch.tensor(np.stack(self.history)[None],dtype=torch.float32)),dim=-1)[0]
+                probs=torch.softmax(self.model(torch.tensor(seq,dtype=torch.float32)),dim=-1)[0]
             idx=int(torch.argmax(probs))
             out.update(motion=LABELS[idx],ai_confidence=float(probs[idx]))
         return out
