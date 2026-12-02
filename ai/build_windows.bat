@@ -19,7 +19,7 @@ if errorlevel 1 (
 echo [1/3] Installing application dependencies...
 py -m pip install --upgrade pip
 if errorlevel 1 goto failed
-py -m pip install -r requirements.txt
+py -m pip install -r requirements-windows.txt
 if errorlevel 1 goto failed
 
 echo.
@@ -32,8 +32,8 @@ echo [3/3] Building standalone executable...
 py -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --name WiFiSenseAI ^
   --add-data "static;static" ^
-  --hidden-import train ^
   --collect-all numpy ^
+  --exclude-module torch ^
   launcher.py
 if errorlevel 1 goto failed
 
