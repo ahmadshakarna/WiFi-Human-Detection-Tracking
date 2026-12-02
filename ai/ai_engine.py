@@ -28,14 +28,14 @@ class AIEngine:
                 self.model.eval()
                 if norm.exists():
                     stats=np.load(norm); self.mean=stats["mean"]; self.std=stats["std"]
-            except Exception as e: print("Model unavailable; forwarding RuView baseline:",e)
+            except Exception as e: print("Model unavailable; using CSI feature baseline:",e)
     def predict(self,msg):
         self.history=(self.history+[vector_from_update(msg)])[-WINDOW:]
         c=msg.get("classification") or {}
         out={"status":"warming_up" if len(self.history)<WINDOW else "ready",
           "motion":c.get("motion_level","unknown"),"presence":bool(c.get("presence",False)),
           "confidence":float(c.get("confidence",0)),"person_count":msg.get("estimated_persons"),
-          "ai_model":"cnn_lstm" if self.model is not None else "ruview_baseline"}
+          "ai_model":"cnn_lstm" if self.model is not None else "csi_feature_baseline"}
         if self.model is not None and len(self.history)==WINDOW:
             import torch
             seq=np.stack(self.history)[None]
