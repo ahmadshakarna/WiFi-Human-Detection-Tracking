@@ -3,6 +3,7 @@ import os
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+import sys
 
 from fastapi import FastAPI, WebSocket
 from fastapi.responses import HTMLResponse
@@ -66,7 +67,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="WiFiSense AI", lifespan=lifespan)
-static = Path(__file__).parent / "static"
+static = (Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "static")
 app.mount("/static", StaticFiles(directory=static), name="static")
 
 
