@@ -21,3 +21,6 @@ The ESP32 firmware must already be configured to send its CSI UDP datagrams to t
 - The app currently uses the CSI feature baseline unless a compatible trained model is placed at `models/cnn_lstm.pt`.
 - The current parser expects the project's CSI packet format and is not a universal ESP32 CSI parser.
 - Multi-person counting and spatial tracking are not yet validated; do not treat the current 0/1 presence estimate as accurate multi-person tracking.
+
+
+The repository also builds this executable automatically through GitHub Actions whenever files under `ai/` change. The generated `WiFiSenseAI-Windows` artifact is attached to the workflow run.
